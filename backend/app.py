@@ -24,7 +24,7 @@ def carregar_dados(nome_arquivo):
     return dados, labels
 
 
-def treinar(dados, gabarito, pesos, taxa, epocas=10000):
+def treinar(dados, gabarito, pesos, taxa, epocas=10):
     for _ in range(epocas):
         erros_na_epoca = 0
 
@@ -44,12 +44,26 @@ def treinar(dados, gabarito, pesos, taxa, epocas=10000):
     return pesos
 
 
+def calcular_acuracia(dados, gabarito, pesos):
+    acertos = 0
+
+    for i in range(len(dados)):
+        soma    = sum(dados[i][j] * pesos[j] for j in range(3))
+        palpite = 1 if soma > 0 else 0
+        if palpite == gabarito[i]:
+            acertos += 1
+
+    return acertos / len(dados)
+
+
 random.seed(42)
 pesos_iniciais = [random.uniform(-1, 1) for _ in range(3)]
 dados_dos_peixes, gabarito = carregar_dados('salmon_seabass.csv')
 pesos_finais = treinar(dados_dos_peixes, gabarito, pesos_iniciais, taxa=0.001)
+acuracia = calcular_acuracia(dados_dos_peixes, gabarito, pesos_finais)
 
 print(f"✅ Perceptron treinado! Pesos finais: {pesos_finais}")
+print(f"🎯 Acurácia: {acuracia:.2f}")
 
 
 @app.route('/predict', methods=['POST'])
