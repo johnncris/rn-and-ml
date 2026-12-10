@@ -44,7 +44,7 @@ def treinar(dados, gabarito, pesos, taxa, epocas=10):
     return pesos
 
 
-def calcular_acuracia(dados, gabarito, pesos):
+def contar_acertos(dados, gabarito, pesos):
     acertos = 0
 
     for i in range(len(dados)):
@@ -53,17 +53,33 @@ def calcular_acuracia(dados, gabarito, pesos):
         if palpite == gabarito[i]:
             acertos += 1
 
-    return acertos / len(dados)
+    return acertos
 
 
-random.seed(42)
-pesos_iniciais = [random.uniform(-1, 1) for _ in range(3)]
+def criar_modelo(taxa, epocas, embaralhar):
+    # Mesma semente sempre: todo mundo obtém o mesmo resultado
+    random.seed(42)
+    pesos_iniciais = [random.uniform(-1, 1) for _ in range(3)]
+
+    dados  = list(dados_dos_peixes)
+    labels = list(gabarito)
+
+    if embaralhar:
+        pares = list(zip(dados, labels))
+        random.shuffle(pares)
+        dados, labels = zip(*pares)
+
+    pesos   = treinar(dados, labels, pesos_iniciais, taxa, epocas)
+    acertos = contar_acertos(dados_dos_peixes, gabarito, pesos)
+    return pesos, acertos
+
+
+# Treino inicial, quando o servidor liga
 dados_dos_peixes, gabarito = carregar_dados('salmon_seabass.csv')
-pesos_finais = treinar(dados_dos_peixes, gabarito, pesos_iniciais, taxa=0.001)
-acuracia = calcular_acuracia(dados_dos_peixes, gabarito, pesos_finais)
+pesos_finais, acertos = criar_modelo(taxa=0.001, epocas=10, embaralhar=False)
 
 print(f"✅ Perceptron treinado! Pesos finais: {pesos_finais}")
-print(f"🎯 Acurácia: {acuracia:.2f}")
+print(f"🎯 Acurácia: {acertos / len(gabarito):.2f}")
 
 
 @app.route('/predict', methods=['POST'])
@@ -81,6 +97,40 @@ def predict():
     label     = 'Robalo' if predicao == 1 else 'Salmão'
 
     return jsonify({'prediction': predicao, 'label': label})
+
+
+# Recebe { "taxa": 0.001, "epocas": 10000, "embaralhar": true }
+# Devolve { "acuracia", "acertos", "total", "pesos" }
+@app.route('/treinar', methods=['POST'])
+def treinar_novamente():
+    global pesos_finais
+
+    dados_recebidos = request.get_json()
+
+    try:
+        taxa       = float(dados_recebidos['taxa'])
+        epocas     = int(dados_recebidos['epocas'])
+        embaralhar = bool(dados_recebidos['embaralhar'])
+    except (KeyError, TypeError, ValueError):
+        return jsonify({'error': 'Envie taxa (número), epocas (inteiro) e embaralhar (true/false)'}), 400
+
+    if taxa <= 0 or epocas < 1 or epocas > 10000:
+        return jsonify({'error': 'A taxa deve ser maior que 0 e as épocas entre 1 e 10000'}), 400
+
+    pesos, acertos = criar_modelo(taxa, epocas, embaralhar)
+
+    # A aba Classificar passa a usar o modelo novo
+    pesos_finais = pesos
+
+    total = len(gabarito)
+    print(f"🔁 Novo treino: taxa={taxa}, epocas={epocas}, embaralhar={embaralhar} -> acurácia {acertos / total:.2f}")
+
+    return jsonify({
+        'acuracia': round(acertos / total, 4),
+        'acertos':  acertos,
+        'total':    total,
+        'pesos':    pesos,
+    })
 
 
 @app.route('/status', methods=['GET'])

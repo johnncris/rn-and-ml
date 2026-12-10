@@ -3,6 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MaterialIcons } from '@expo/vector-icons';
 
 import PredictScreen from '../screens/PredictScreen';
+import TreinarScreen from '../screens/TreinarScreen';
 import AboutScreen   from '../screens/AboutScreen';
 import colors        from '../theme/colors';
 
@@ -20,6 +21,8 @@ export default function TabNavigator() {
 
           if (route.name === 'Classificar') {
             iconName = focused ? 'search' : 'search';
+          } else if (route.name === 'Treinar') {
+            iconName = 'science';
           } else {
             iconName = focused ? 'info' : 'info-outline';
           }
@@ -60,6 +63,12 @@ export default function TabNavigator() {
       <Tab.Screen
         name="Classificar"
         component={PredictScreen}
+      />
+
+      
+      <Tab.Screen
+        name="Treinar"
+        component={TreinarScreen}
       />
 
       
