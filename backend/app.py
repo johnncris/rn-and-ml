@@ -57,7 +57,6 @@ def contar_acertos(dados, gabarito, pesos):
 
 
 def criar_modelo(taxa, epocas, embaralhar):
-    # Mesma semente sempre: todo mundo obtém o mesmo resultado
     random.seed(42)
     pesos_iniciais = [random.uniform(-1, 1) for _ in range(3)]
 
@@ -74,7 +73,6 @@ def criar_modelo(taxa, epocas, embaralhar):
     return pesos, acertos
 
 
-# Treino inicial, quando o servidor liga
 dados_dos_peixes, gabarito = carregar_dados('salmon_seabass.csv')
 pesos_finais, acertos = criar_modelo(taxa=0.001, epocas=10, embaralhar=False)
 
@@ -99,8 +97,6 @@ def predict():
     return jsonify({'prediction': predicao, 'label': label})
 
 
-# Recebe { "taxa": 0.001, "epocas": 10000, "embaralhar": true }
-# Devolve { "acuracia", "acertos", "total", "pesos" }
 @app.route('/treinar', methods=['POST'])
 def treinar_novamente():
     global pesos_finais
@@ -119,7 +115,6 @@ def treinar_novamente():
 
     pesos, acertos = criar_modelo(taxa, epocas, embaralhar)
 
-    # A aba Classificar passa a usar o modelo novo
     pesos_finais = pesos
 
     total = len(gabarito)

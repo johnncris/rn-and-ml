@@ -1,16 +1,20 @@
+// **** 1. CABEÇALHO DO NOSSO ARQUIVO: IMPORTS DO PROJETO ****
+
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 
 import colors from '../theme/colors';
 
-// Laboratório do Perceptron
-// Monte aqui a tela que treina o modelo pela rota POST /treinar.
-// Envie:   { "taxa": 0.001, "epocas": 10000, "embaralhar": true }
-// Recebe:  { "acuracia": 0.92, "acertos": 121, "total": 131, "pesos": [...] }
+// Perceptron
+// Você irá montar nesta tela os elementos que irão retreinar o perceptron utilizando o método POST.
+// Envia (exemplo):   { "taxa": 0.001, "epocas": 10000, "embaralhar": true }
+// Recebe (exemplo):  { "acuracia": 0.92, "acertos": 121, "total": 131, "pesos": [...] }
 
 export default function TreinarScreen() {
+  // **** 2. FUNÇÃO TREINAR, UTILIZAÇÃO DE ESTADOS ****
   return (
+    // **** 3. SEU RETURN, O QUE ELE VAI EXIBIR ****
     <ScrollView style={styles.flex} contentContainerStyle={styles.container}>
       <View style={styles.header}>
         <MaterialIcons name="science" size={32} color={colors.textLight} />
@@ -26,6 +30,8 @@ export default function TreinarScreen() {
   );
 }
 
+
+// **** Styles, altere apenas se quiser ****
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
